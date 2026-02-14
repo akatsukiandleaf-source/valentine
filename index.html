@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine ❤️</title>
+  <style>
+    :root{
+      --pink:#f6b7c8;
+      --card:#ffffffcc;
+      --text:#2b2b2b;
+      --yes:#e23b57;
+      --no:#d9d9d9;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 30% 20%, #ffd6e1, var(--pink));
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+    }
+    .wrap{
+      width:min(920px, 92vw);
+      padding:32px 16px;
+      position:relative;
+    }
+    .card{
+      background:var(--card);
+      backdrop-filter: blur(8px);
+      border-radius:22px;
+      padding:34px 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.6);
+      position:relative;
+    }
+    h1{
+      margin:0 0 18px;
+      color:var(--text);
+      text-align:center;
+      font-weight:800;
+      letter-spacing:.2px;
+      font-size: clamp(22px, 3.5vw, 44px);
+    }
+    .sub{
+      text-align:center;
+      margin:0 0 22px;
+      opacity:.78;
+      color:var(--text);
+      font-size: clamp(14px, 2vw, 18px);
+    }
+    .btnRow{
+      display:flex;
+      gap:18px;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-top:10px;
+      position:relative;
+      min-height:70px;
+    }
+    button{
+      border:0;
+      padding:14px 28px;
+      border-radius:12px;
+      font-size:16px;
+      font-weight:700;
+      cursor:pointer;
+      transition: transform .12s ease, filter .12s ease;
+      user-select:none;
+    }
+    button:active{transform: scale(.98)}
+    .yes{
+      background:var(--yes);
+      color:white;
+      box-shadow: 0 10px 20px rgba(226,59,87,.35);
+    }
+    .yes:hover{filter:brightness(1.03)}
+    .no{
+      background:var(--no);
+      color:#333;
+      border:1px solid rgba(0,0,0,.08);
+      position:absolute; /* so it can move inside btnRow */
+      right: 26%;
+      top: 8px;
+    }
+    .hint{
+      text-align:center;
+      margin-top:18px;
+      color:#333;
+      opacity:.75;
+      font-size:14px;
+    }
+    .heart{
+      position:absolute;
+      font-size:18px;
+      opacity:.9;
+      animation: floatUp 2.2s ease-in forwards;
+      pointer-events:none;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.18));
+    }
+    @keyframes floatUp{
+      0%{ transform: translateY(0) scale(1); opacity:.95}
+      100%{ transform: translateY(-180px) scale(1.4); opacity:0}
+    }
+
+    /* Modal */
+    .modalBack{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.35);
+      display:none;
+      place-items:center;
+      padding:18px;
+    }
+    .modal{
+      width:min(520px, 92vw);
+      background:white;
+      border-radius:20px;
+      padding:26px 20px;
+      text-align:center;
+      box-shadow:0 22px 70px rgba(0,0,0,.25);
+    }
+    .big{
+      font-size: clamp(24px, 4vw, 40px);
+      margin:0 0 10px;
+      font-weight:900;
+    }
+    .msg{
+      margin:0 0 18px;
+      opacity:.85;
+      line-height:1.5;
+    }
+    .close{
+      background:#111;
+      color:#fff;
+      border-radius:12px;
+      padding:12px 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1><span id="name">Muffinzzz</span>, will you be my Valentine? ❤️</h1>
+      <p class="sub">I could’ve bought roses… but a little busy here sweety 😄</p>
+
+      <div class="btnRow" id="arena">
+        <button class="yes" id="yesBtn">YES</button>
+        <button class="no" id="noBtn" aria-label="No">NO</button>
+      </div>
+
+      <div class="hint">Try clicking “NO” 😉</div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modalBack" id="modalBack" role="dialog" aria-modal="true">
+    <div class="modal">
+      <p class="big">YAYYYY!! 💖</p>
+      <p class="msg" id="finalMsg">
+        Best. Decision. Ever. <br/>Dinner + dessert is on me 🍰✨
+      </p>
+      <button class="close" id="closeBtn">Close</button>
+    </div>
+  </div>
+
+<script>
+  // ====== Customize these two lines ======
+  const PERSON_NAME = "Muffinzzz";
+  const SUCCESS_MESSAGE = "Best. Decision. Ever. \nDinner + dessert is on me while we meet🍰✨";
+  // ======================================
+
+  document.getElementById("name").textContent = PERSON_NAME;
+  document.getElementById("finalMsg").innerText = SUCCESS_MESSAGE;
+
+  const arena = document.getElementById("arena");
+  const noBtn  = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+  const modalBack = document.getElementById("modalBack");
+  const closeBtn = document.getElementById("closeBtn");
+
+  // Keep NO inside the arena bounds
+  function moveNoButton(){
+    const rect = arena.getBoundingClientRect();
+    const b = noBtn.getBoundingClientRect();
+    const maxX = rect.width - b.width;
+    const maxY = rect.height - b.height;
+
+    const x = Math.max(0, Math.min(maxX, Math.random() * maxX));
+    const y = Math.max(0, Math.min(maxY, Math.random() * maxY));
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top  = y + "px";
+
+    popHearts(6);
+  }
+
+  // Make it dodge: on hover and on focus (keyboard)
+  noBtn.addEventListener("mouseenter", moveNoButton);
+  noBtn.addEventListener("mouseover", moveNoButton);
+  noBtn.addEventListener("focus", moveNoButton);
+  noBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    moveNoButton();
+  });
+
+  yesBtn.addEventListener("click", () => {
+    popHearts(20);
+    modalBack.style.display = "grid";
+  });
+
+  closeBtn.addEventListener("click", () => {
+    modalBack.style.display = "none";
+  });
+
+  modalBack.addEventListener("click", (e) => {
+    if(e.target === modalBack) modalBack.style.display = "none";
+  });
+
+  function popHearts(n){
+    const emojis = ["💖","💘","💝","❤️","💕","✨"];
+    for(let i=0;i<n;i++){
+      const s = document.createElement("div");
+      s.className = "heart";
+      s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      const x = Math.random() * window.innerWidth;
+      const y = window.innerHeight - 20 - Math.random()*60;
+      s.style.left = x + "px";
+      s.style.top  = y + "px";
+      s.style.fontSize = (14 + Math.random()*18) + "px";
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(), 2400);
+    }
+  }
+
+  // Initial placement for NO
+  // (so it appears next to YES like in the video)
+  noBtn.style.left = "55%";
+  noBtn.style.top  = "8px";
+</script>
+</body>
+</html>
